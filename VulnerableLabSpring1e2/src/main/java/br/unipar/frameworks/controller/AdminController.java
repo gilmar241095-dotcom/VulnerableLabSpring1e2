@@ -1,0 +1,30 @@
+package br.unipar.frameworks.controller;
+
+import br.unipar.frameworks.dto.response.UserResponse;
+import br.unipar.frameworks.repository.UserRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/admin")
+public class AdminController {
+
+    private final UserRepository userRepository;
+
+    public AdminController(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/users")
+    public List<UserResponse> adminUsers() {
+        return userRepository.findAll().stream().map(u -> new UserResponse(u.getId(), u.getName(), u.getEmail(), u.getRole())).toList();
+    }
+
+    @DeleteMapping("/users/{id}")
+    public void deleteUser(@PathVariable Long id) {
+        userRepository.deleteById(id);
+    }
+}
